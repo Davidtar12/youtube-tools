@@ -49,3 +49,7 @@ python youtube_transcript_merger.py --urls urls.txt --output merged.txt
 
 Python · OpenAI Whisper · Gemini API · yt-dlp · YouTube Transcript API  
 AI-assisted development (Claude, GitHub Copilot) — architecture, requirements, QA validation and debugging by me. `chaptermaker.py` written manually.
+
+## License
+
+[MIT](LICENSE). `youtube_playlist_downloader.py` can use `pedalboard`, which is GPL-3.0: if you distribute a program that includes it, the whole program follows the GPL.
