@@ -1,8 +1,8 @@
-"""YouTube transcript merger with mandatory Webshare proxy + I: drive storage.
+"""YouTube transcript merger with mandatory Webshare proxy.
 
 Fetches transcripts from YouTube videos using embedded captions when available,
 falling back to Whisper (base model, CUDA required) for audio transcription.
-All outputs are stored under I:\youtube_pipeline.
+All outputs are stored under ./youtube_pipeline, or the folder in YOUTUBE_PIPELINE_DIR.
 
 Prerequisites
 -------------
@@ -13,7 +13,7 @@ Environment
 WEBSHARE_PROXY_URL  – Required. The HTTP proxy URL for all network requests.
 FFmpeg              – Must be available in PATH for audio extraction.
 CUDA GPU            – Required for Whisper fallback transcriptions.
-Drive I:            – Must be mounted for temp/output storage.
+YOUTUBE_PIPELINE_DIR – Optional. Folder for temporary files and outputs.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
-load_dotenv("C:\\your_project_folder\\.env")
+load_dotenv()
 
 def _prepend_to_path(path: Path) -> None:
     """Prepend a directory to PATH for the current process."""
@@ -128,11 +128,7 @@ def _build_us_proxy_url(proxy_url: str) -> str:
 
 WEBSHARE_PROXY_URL_US = _build_us_proxy_url(WEBSHARE_PROXY_URL)
 
-I_DRIVE_ROOT = Path("I:/")
-if not I_DRIVE_ROOT.exists():
-    raise SystemExit("Drive I: is not available. Mount it before running the pipeline.")
-
-STORAGE_ROOT = I_DRIVE_ROOT / "youtube_pipeline"
+STORAGE_ROOT = Path(os.getenv("YOUTUBE_PIPELINE_DIR", "youtube_pipeline")).resolve()
 TEMP_DIR = STORAGE_ROOT / "temp"
 WHISPER_TMP_DIR = TEMP_DIR / "whisper"
 OUTPUT_DIR = STORAGE_ROOT / "outputs"
@@ -961,12 +957,9 @@ def log_environment_summary(run_research: bool) -> None:
     if not WEBSHARE_PROXY_URL:
         logger.error("WEBSHARE_PROXY_URL is unset; networking requirements will fail.")
     else:
-        logger.info("Using Webshare proxy: %s", WEBSHARE_PROXY_URL)
+        logger.info("Using Webshare proxy")   # the URL holds the password: never log it
 
-    if not I_DRIVE_ROOT.exists():
-        logger.error("Drive I: is not available. Mount it before running the pipeline.")
-    else:
-        logger.info("Detected I: drive for storage (%s)", I_DRIVE_ROOT)
+    logger.info("Storage folder: %s", STORAGE_ROOT)
 
     if run_research:
         if not TAVILY_API_KEY:
@@ -1477,7 +1470,7 @@ def run_tavily_research(topic: str, notes: str) -> Tuple[str, Path]:
     logger.info("Submitting Tavily research request for '%s'", topic)
     
     try:
-        response = _request_with_proxy(TAVILY_ENDPOINT, json=payload)
+        response = _request_with_retry(TAVILY_ENDPOINT, json=payload)
         data = response.json()
     except requests.exceptions.RequestException as exc:
         raise RuntimeError(f"Tavily API request failed: {exc}") from exc
@@ -2216,10 +2209,6 @@ def validate_environment(require_whisper: bool = False, require_api: bool = Fals
             "Or: https://ffmpeg.org/download.html"
         )
 
-    # Check I: drive
-    if not I_DRIVE_ROOT.exists():
-        raise SystemExit("Drive I: is required. Please mount it and re-run the script.")
-
     # Whisper GPU check if needed
     if require_whisper:
         try:
@@ -2253,7 +2242,7 @@ def validate_environment(require_whisper: bool = False, require_api: bool = Fals
                 )
             )
 
-    logger.info("Environment validated: ffmpeg in PATH, I: drive present, proxy configured.")
+    logger.info("Environment validated: ffmpeg in PATH, proxy configured.")
 
 
 def merge_urls(urls: Iterable[str], output_path: Path = OUTPUT_PATH, concurrency: Optional[int] = None, whisper_workers: Optional[int] = None, allow_whisper_cpu: Optional[bool] = None) -> Tuple[List[TranscriptResult], int]:

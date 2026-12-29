@@ -32,17 +32,24 @@ cp .env.example .env   # fill in GEMINI_API_KEY, YOUTUBE_API_KEY
 ## Usage
 
 ```bash
-# Generate chapter timestamps for a video
-python chaptermaker.py --url "https://youtube.com/watch?v=VIDEO_ID"
+# Chapter timestamps for a video file you already have
+python chaptermaker.py --input video.mp4 --output chapters.txt
 
-# Summarise a YouTube video
-python wk-youtube-summ.py --url "https://youtube.com/watch?v=VIDEO_ID"
+# Summarise today's videos from the channels you follow
+python wk-youtube-summ.py
+python yt-summ-sin-whisper.py          # captions only, no Whisper
 
-# Download a full playlist
-python youtube_playlist_downloader.py --url "https://youtube.com/playlist?list=PLAYLIST_ID"
+# Download a full playlist and clean up its audio
+python youtube_playlist_downloader.py "https://youtube.com/playlist?list=PLAYLIST_ID"
 
-# Merge transcripts from multiple videos
-python youtube_transcript_merger.py --urls urls.txt --output merged.txt
+# Merge the transcripts of several videos (needs WEBSHARE_PROXY_URL)
+python youtube_transcript_merger.py --urls URL1 URL2 --output merged.txt
+
+# Captions of one video as plain text
+python yt-dlpsubs.py --url "https://youtube.com/watch?v=VIDEO_ID" --save captions.txt
+
+# Description from a script
+python youtube_description.py script.txt --keyword "crypto" --title "Best Crypto 2025"
 ```
 
 ## Built with

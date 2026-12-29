@@ -543,7 +543,7 @@ def fetch_caption_transcript(video_id: str, languages: Optional[List[str]] = Non
 		# Newer API object style
 		try:
 			api_instance = YouTubeTranscriptApi()  # type: ignore[call-arg]
-			fetched_obj = api_instance.fetch(video_id)  # type: ignore[attr-defined]
+			fetched_obj = api_instance.fetch(video_id, languages=languages)  # type: ignore[attr-defined]
 			if hasattr(fetched_obj, "to_raw_data"):
 				raw = fetched_obj.to_raw_data()
 				text = _entries_to_text(raw)
@@ -719,7 +719,7 @@ def fetch_transcript_via_proxies(video_id: str, languages_priority: List[tuple[s
 		if resolved and resolved != "p.webshare.io":
 			proxy_url = _substitute_host_in_proxy_url(proxy_url, resolved)
 		if debug:
-			print(f"[debug] proxy attempt {attempt}/{max_attempts} using {proxy_url}")
+			print(f"[debug] proxy attempt {attempt}/{max_attempts} using {urllib.parse.urlparse(proxy_url).hostname}")
 		env_old_http = os.environ.get("HTTP_PROXY")
 		env_old_https = os.environ.get("HTTPS_PROXY")
 		try:
@@ -793,11 +793,6 @@ def download_youtube_audio(video_id: str, title: str) -> Optional[Path]:
 				"preferredcodec": "mp3",
 				"preferredquality": "192",
 			},
-			{
-				"key": "FFmpegPostProcessor",
-				"when": "post_process",
-				"extra_args": ["-ar", "16000", "-ac", "1"],
-			}
 		],
 	}
 	try:
@@ -1071,8 +1066,7 @@ def summarize_video_transcript(
 	}
 
 	if debug:
-		masked = COHERE_API_KEY[:4] + "..." + COHERE_API_KEY[-4:]
-		print(f"[debug] Cohere request model={model_to_use}, key={masked}, prompt_len={len(prompt)}")
+		print(f"[debug] Cohere request model={model_to_use}, prompt_len={len(prompt)}")
 
 	resp = requests.post("https://api.cohere.com/v2/chat", json=payload, headers=headers, timeout=60)
 	if debug:

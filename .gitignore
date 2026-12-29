@@ -49,3 +49,8 @@ Thumbs.db
 # IDE
 .idea/
 .vscode/
+
+# Files the scripts write
+youtube_pipeline/
+topic_research_outputs/
+output/

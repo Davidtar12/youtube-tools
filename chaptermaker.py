@@ -7,12 +7,10 @@ import os
 
 load_dotenv()
 api_gem_key = os.environ["GEMINI_API_KEY"]
-api_open_key = os.environ["OPENROUTER_API_KEY"]
 GEMINI_PROMPT = """Here's a transcript. Generate chapter titles with timestamsp at natural breakpoints for YouTube. Use keywords while thinking in YouTube SEO, GEO AND AEO, as well as human retention or interest. Don't go to far from the tone of the video transcription. They are Rehooks, should be leveraged for retention. Do not include word Rehook in chapter title. Keep each chapter title maximum 4 words or 21 characters. Choose the most relevant keywords for each chapter title. Use the following format for the output: [00:00] Chapter Title 1, [00:00] Chapter Title 2, etc. Do not include any additional text or explanations, just the chapter titles with timestamps. Choose maximum 10 chapters, only when they're relevant for the topic. Minimum 4. Here is the transcript: """
 
 
 
-#openkey = openrouter.configure(api_gem_key) 
 
 def main():
     parser = argparse.ArgumentParser(description='Chapter Maker')
@@ -39,7 +37,6 @@ def main():
     if  os.path.exists(cachename):
         print("Archivo de caché encontrado. Usando transcripción en caché.")
         transtr = open(cachename, "r").read()
-        __file__ os.path.dirname() and os.path.join()
     else:
         transcript = []
         model = WhisperModel(args.model,device="cpu")

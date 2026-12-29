@@ -39,7 +39,7 @@ from dotenv import load_dotenv
 from scipy.io import wavfile
 
 # Load environment variables
-load_dotenv("C:\\your_project_folder\\.env")
+load_dotenv()
 
 try:
     from yt_dlp import YoutubeDL

@@ -293,7 +293,7 @@ def fetch_caption_transcript(video_id: str, languages: Optional[List[str]] = Non
         if proxy_cfg:
             try:
                 api_instance = YouTubeTranscriptApi(proxy_config=proxy_cfg)  # type: ignore
-                fetched = api_instance.fetch(video_id)
+                fetched = api_instance.fetch(video_id, languages=languages)
                 if hasattr(fetched, 'to_raw_data'):
                     raw = fetched.to_raw_data()
                     text = _entries_to_text(raw)
@@ -320,7 +320,7 @@ def fetch_caption_transcript(video_id: str, languages: Optional[List[str]] = Non
         # Instance path (non-proxy or retry)
         try:
             api_instance = YouTubeTranscriptApi(proxy_config=proxy_cfg) if proxy_cfg else YouTubeTranscriptApi()  # type: ignore
-            fetched = api_instance.fetch(video_id)  # type: ignore[attr-defined]
+            fetched = api_instance.fetch(video_id, languages=languages)  # type: ignore[attr-defined]
             if hasattr(fetched, 'to_raw_data'):
                 raw = fetched.to_raw_data()
                 text = _entries_to_text(raw)
@@ -405,7 +405,9 @@ def summarize_text(text: str, target_sentences: int, debug: bool) -> Optional[st
         print(f"[debug] Cohere HTTP {resp.status_code}")
     resp.raise_for_status()
     data = resp.json()
-    summary = data.get("text", "").strip()
+    # v2/chat answers {"message": {"content": [{"type": "text", "text": "..."}]}}
+    parts = (data.get("message") or {}).get("content") or []
+    summary = "\n".join(p.get("text", "") for p in parts if p.get("type") == "text").strip()
     if summary and debug:
         print(f"[debug] Summary excerpt: {summary[:160]}...")
     return summary or None
